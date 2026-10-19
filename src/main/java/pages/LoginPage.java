@@ -5,6 +5,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
+import org.openqa.selenium.TimeoutException;
 
 public class LoginPage {
     private static final By USERNAME_FIELD = By.id("user-name");
@@ -30,5 +31,16 @@ public class LoginPage {
     public void clickLogin() {
         wait.until(ExpectedConditions.elementToBeClickable(LOGIN_BUTTON))
                 .click();
+    }
+
+    public boolean isLoaded() {
+        try {
+            return wait.until(ExpectedConditions.and(
+                    ExpectedConditions.urlContains("/login"),
+                    ExpectedConditions.visibilityOfElementLocated(LOGIN_BUTTON)
+            ));
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 }

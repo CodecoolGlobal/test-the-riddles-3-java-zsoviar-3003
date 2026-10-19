@@ -26,7 +26,7 @@ public class Games {
 
     public QuizQuestion joinGame(String name){
         wait.until(ExpectedConditions.elementToBeClickable(By.xpath(
-                "//span[text()='" + name + "']/following-sibling::button[text()='Join']"
+                "//span[normalize-space()='" + name + "']/following-sibling::button[text()='Join']"
         ))).click();
         wait.until(ExpectedConditions.elementToBeClickable(joinBtn)).click();
 

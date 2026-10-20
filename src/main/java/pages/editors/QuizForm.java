@@ -41,9 +41,8 @@ public class QuizForm {
     }
 
     public void saveQuiz(){
-        String xpath = "//button[normalize-space()='Save quiz']";
-        driver.findElement(By.xpath(xpath)).click();
-        wait.until(ExpectedConditions.alertIsPresent()).accept();
+        By saveQuizBtn = By.xpath("//button[normalize-space()='Save quiz']");
+        wait.until(ExpectedConditions.elementToBeClickable(saveQuizBtn)).click();
     }
 
     public void deleteQuiz(){
@@ -84,9 +83,9 @@ public class QuizForm {
         timeLimitFld.sendKeys(seconds);
     }
 
-    public void clickAddOption(){
-        String xpath = "//label[normalize-space()='+ Add option']/following-sibling::input";
-        driver.findElement(By.xpath(xpath)).click();
+    public void clickAddOption() {
+        By addOptionBtn = By.xpath("//button[normalize-space()='+ Add option']");
+        wait.until(ExpectedConditions.elementToBeClickable(addOptionBtn)).click();
     }
 
     public void setCorrectOption(int number){

@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.TimeoutException;
 
 import java.time.Duration;
 
@@ -30,7 +31,13 @@ public class NavigationBar {
     }
 
     public boolean isLogoutVisible() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(LOGOUT_BUTTON)).isDisplayed();
+        try {
+            return wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(LOGOUT_BUTTON)
+            ).isDisplayed();
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public void logout() {

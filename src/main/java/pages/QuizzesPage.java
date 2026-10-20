@@ -5,29 +5,41 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.editors.QuizEditor;
+import pages.editors.QuizForm;
 
 import java.time.Duration;
 
-public class QuizzesPage {
-    private static final String BASE_URL = "http://localhost:3000/quiz/all";
-    private static final By COPY_BUTTON = By.xpath("//button[text()='Copy']");
-    private static final By PLAY_BUTTON = By.xpath("//button[text()='Play']");
-    private static final By ADD_QUIZ_BUTTON = By.xpath("//button[text()='Add Quiz']");
-    private WebDriver driver;
-    private WebDriverWait wait;
+import static pages.MyQuizzesPage.quizButton;
 
-    public QuizzesPage (WebDriver driver){
+public abstract class QuizzesPage {
+    private static final By ADD_QUIZ_BUTTON = By.xpath("//button[text()='Add Quiz']");
+
+    protected final WebDriver driver;
+    protected final WebDriverWait wait;
+
+    protected QuizzesPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    public void open(){
-        driver.get(BASE_URL);
+    protected abstract String getUrl();
+
+    protected static By quizButton(String title, String buttonText) {
+        return By.xpath("//span[text()='" + title + "']/following-sibling::button[text()='" + buttonText + "']");
     }
 
-    public QuizFormPage addQuiz(){
+    public void open() {
+        driver.get(getUrl());
+    }
+
+    public QuizForm clickAddQuiz() {
         wait.until(ExpectedConditions.elementToBeClickable(ADD_QUIZ_BUTTON)).click();
-        return new QuizFormPage(driver);
+        return new QuizForm(driver);
     }
 
+    public QuizEditor clickEdit(String title) {
+        wait.until(ExpectedConditions.elementToBeClickable(quizButton(title, "Edit"))).click();
+        return new QuizEditor(driver);
+    }
 }

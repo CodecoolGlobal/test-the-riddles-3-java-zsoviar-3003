@@ -1,4 +1,4 @@
-package pages;
+//package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -6,7 +6,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-public class QuizFormPage {
+/*public class QuizFormPage {
     private static final By TITLE_FIELD = By.id("name");
     private static final By ADD_QUESTION_BUTTON = By.xpath("//button[text()='Add Question']");
     private static final By SAVE_QUIZ_BUTTON = By.xpath("//button[text()='Save quiz']");
@@ -27,6 +27,4 @@ public class QuizFormPage {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
-
-
-}
+}*/

@@ -18,6 +18,12 @@ public class LoginPage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    public void loginAs(String username, String password) {
+        enterUsername(username);
+        enterPassword(password);
+        clickLogin();
+    }
+
     public void enterUsername(String username) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME_FIELD))
                 .sendKeys(username);

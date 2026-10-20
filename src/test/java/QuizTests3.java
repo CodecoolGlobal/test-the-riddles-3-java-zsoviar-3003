@@ -49,5 +49,25 @@ public class QuizTests3 extends BaseTest{
         assertTrue(quizForm.quizExists("ÁLLATVILÁG"));
     }
 
+    @Test
+    void noQuizzesFoundTest() {
+        quizzesPage.open();
+
+        assertEquals("No quizzes found.", quizzesPage.getNoQuizzesMessage());
+        assertTrue(quizzesPage.isAddQuizButtonDisplayed());
+    }
+
+    @Test
+    void addQuizWithEmptyTitle(){
+        int before = quizzesPage.getQuizCount();
+
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName("");
+        quizForm.saveQuiz();
+
+        quizzesPage.open();
+        assertEquals(before, quizzesPage.getQuizCount(), "Üres címmel nem jöhet létre quiz");
+    }
+
 
 }

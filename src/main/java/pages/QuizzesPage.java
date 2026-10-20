@@ -72,4 +72,11 @@ public class QuizzesPage {
     public boolean isAddQuizButtonDisplayed() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(ADD_QUIZ_BUTTON)).isDisplayed();
     }
+
+    public int getQuizCount(){
+        wait.until(ExpectedConditions.visibilityOfElementLocated(ADD_QUIZ_BUTTON));
+        return driver.findElements(PLAY_BUTTON).size();
+    }
+
+
 }

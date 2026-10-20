@@ -62,4 +62,14 @@ public class QuizzesPage {
         By titleSpan = By.xpath("//span[normalize-space()='" + title + "']");
         return !driver.findElements(titleSpan).isEmpty();
     }
+
+    private static final By NO_QUIZZES_MSG = By.xpath("//*[normalize-space()='No quizzes found.']");
+
+    public String getNoQuizzesMessage() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(NO_QUIZZES_MSG)).getText();
+    }
+
+    public boolean isAddQuizButtonDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(ADD_QUIZ_BUTTON)).isDisplayed();
+    }
 }

@@ -48,4 +48,6 @@ public class QuizTests3 extends BaseTest{
 
         assertTrue(quizForm.quizExists("ÁLLATVILÁG"));
     }
+
+
 }

@@ -18,8 +18,8 @@ public class LoginLogoutTests extends BaseTest {
 
     @BeforeEach
     void openLoginPage() {
-        driver.get("http://localhost:3000/login");
         loginPage = new LoginPage(driver);
+        loginPage.open();
         navigationBar = new NavigationBar(driver);
     }
 

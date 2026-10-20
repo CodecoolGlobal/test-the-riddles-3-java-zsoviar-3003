@@ -40,4 +40,9 @@ build/
 
 .idea/
 *.properties
+<<<<<<< HEAD
+
+~$*test cases
+=======
 ~$test cases.xlsx
+>>>>>>> origin/main

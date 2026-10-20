@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.editors.QuizForm;
 
 import java.time.Duration;
 
@@ -12,6 +13,8 @@ public class QuizzesPage {
     private static final By ADD_QUIZ_BUTTON = By.xpath("//button[text()='Add Quiz']");
     private static final By COPY_BUTTON = By.xpath("//button[text()='Copy']");
     private static final By PLAY_BUTTON = By.xpath("//button[text()='Play']");
+    private static final By QUIZ_TITLE = By.id("name");
+    //private static final By ADD_QUIZ_QUIESTION = By.xpath("//button[text()='Add Question']");
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;
@@ -31,5 +34,32 @@ public class QuizzesPage {
 
     public void open() {
         driver.get(getUrl());
+    }
+
+    protected void clickQuizButton(String title, String buttonText) {
+        wait.until(ExpectedConditions.elementToBeClickable(quizButton(title, buttonText))).click();
+    }
+
+    public QuizForm clickAddQuiz() {
+        By addBtn = By.xpath("//button[normalize-space()='Add Quiz']");
+        wait.until(ExpectedConditions.elementToBeClickable(addBtn)).click();
+        return new QuizForm(driver);
+    }
+
+    public void addQuizTitle(String title){
+        wait.until(ExpectedConditions.visibilityOfElementLocated(QUIZ_TITLE)).sendKeys(title);
+    }
+
+    public void clickCopy(String title) {
+        clickQuizButton(title, "Copy");
+    }
+
+    public void clickPlay(String title) {
+        clickQuizButton(title, "Play");
+    }
+
+    public boolean hasQuiz(String title) {
+        By titleSpan = By.xpath("//span[normalize-space()='" + title + "']");
+        return !driver.findElements(titleSpan).isEmpty();
     }
 }

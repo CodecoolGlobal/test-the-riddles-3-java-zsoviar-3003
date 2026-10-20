@@ -1,9 +1,6 @@
 package pages.editors;
 
-import org.openqa.selenium.Alert;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -101,5 +98,18 @@ public class QuizForm {
         String xpath = "//button[normalize-space()='Save']";
         driver.findElement(By.xpath(xpath)).click();
         wait.until(ExpectedConditions.alertIsPresent()).accept();
+    }
+
+    public boolean quizExists(String quizName){
+        By title = By.xpath("//span[normalize-space()='" + quizName + "']");
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()='"+quizName+"']"))).isDisplayed();
+        } catch (TimeoutException e){
+            return false;
+        }
+    }
+
+    public boolean isOpen() {
+        return quizNameFld.isDisplayed();
     }
 }

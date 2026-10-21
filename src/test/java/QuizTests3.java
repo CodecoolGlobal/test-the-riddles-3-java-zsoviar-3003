@@ -15,14 +15,14 @@ import pages.editors.QuizForm;
 import java.time.Duration;
 import java.util.Properties;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class QuizTests3 extends BaseTest{
     Properties props = ConfigLoader.loadProperties();
     private LoginPage loginPage;
     private QuizzesPage quizzesPage;
     private QuizForm quizForm;
+    private WebDriverWait wait;
 
 
     @BeforeEach
@@ -34,9 +34,10 @@ public class QuizTests3 extends BaseTest{
                 .until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
         quizzesPage = new QuizzesPage(driver);
         quizzesPage.open();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-/*    @Test
+    @Test
     void addQuizTest() {
         QuizForm quizForm = quizzesPage.clickAddQuiz();
         quizForm.setQuizName("ÁLLATVILÁG");
@@ -115,13 +116,13 @@ public class QuizTests3 extends BaseTest{
         } finally {
             otherDriver.quit();
         }
-    }*/
+    }
 
     @Test
     void setQuestionTimeLimitTest() {
         String title = "TIME-" + System.currentTimeMillis();
 
-        
+
         QuizForm quizForm = quizzesPage.clickAddQuiz();
         quizForm.setQuizName(title);
 
@@ -156,6 +157,68 @@ public class QuizTests3 extends BaseTest{
 
 
 
+    @Test
+    void editQuizTest() {
+
+        String originalTitle = "EDIT-" + System.currentTimeMillis();
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName(originalTitle);
+        quizForm.saveQuiz();
+
+
+        MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
+        myQuizzesPage.open();
+
+
+        QuizEditor editor = myQuizzesPage.clickEdit(originalTitle);
+
+
+        String modifiedTitle = originalTitle + "-MODIFIED";
+        editor.setQuizName(modifiedTitle);
+
+
+        editor.saveQuiz();
+
+
+        myQuizzesPage.open();
+
+        assertTrue(myQuizzesPage.waitForQuiz(modifiedTitle),
+                "A módosított quizcím nem jelent meg.");
+
+        assertFalse(myQuizzesPage.hasQuiz(originalTitle),
+                "A régi quizcím továbbra is megjelenik.");
+    }
+
+
+    @Test
+    void deleteQuiz(){
+        MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        String title = "ÁLLATVILÁG" + System.currentTimeMillis();
+        quizForm.setQuizName(title);
+        quizForm.clickAddQuestion();
+        quizForm.setQuestionTitle("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?");
+        quizForm.setAnswer(1, "Legyek");
+        quizForm.setAnswer(2, "Oroszlánok");
+        quizForm.setTimeLimit("20");
+        quizForm.clickAddOption();
+        quizForm.setAnswer(3, "Madarak");
+        quizForm.setCorrectOption(2);
+        quizForm.saveQuestion();
+        quizForm.saveQuiz();
+        System.out.println("URL: " + driver.getCurrentUrl());
+
+        myQuizzesPage.open();
+        myQuizzesPage.clickQuizButton(title, "Delete");
+
+        assertTrue(
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(
+                        By.xpath("//span[text()='" + title + "']")
+                )),
+                "A kvíz megtalálható, nem törlődött"
+        );
+
+    }
 
 
 

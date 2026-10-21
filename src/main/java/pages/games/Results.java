@@ -24,12 +24,14 @@ public class Results {
     @FindBy(xpath = "//button[normalize-space()='Next']")
     private WebElement nextBtn;
 
-    public void clickResults(){
+    public Results clickResults(){
         wait.until(ExpectedConditions.elementToBeClickable(resultsBtn)).click();
+        return this;
     }
 
-    public void nextQuestion(){
+    public Results nextQuestion(){
         wait.until(ExpectedConditions.elementToBeClickable(nextBtn)).click();
+        return this;
     }
 
     public int getScore(String playerName){
@@ -38,7 +40,6 @@ public class Results {
                 playerName
         );
         WebElement scoreElement = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xpath)));
-
         return Integer.parseInt(scoreElement.getText());
     }
 }

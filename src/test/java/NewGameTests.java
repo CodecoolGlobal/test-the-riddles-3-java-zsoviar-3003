@@ -1,6 +1,9 @@
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openqa.selenium.WebDriver;
 import pages.LoginPage;
 import pages.QuizzesPage;
@@ -19,13 +22,14 @@ public class NewGameTests extends BaseTest{
     private String quizTitle;
 
     private static Properties props;
+
     @BeforeAll
     static void setProperties(){
         props = ConfigLoader.loadProperties();
     }
 
     @BeforeEach
-    void createHost(){
+    void setUp(){
         hostDriver = createDriver();
         LoginPage hostLogin = new LoginPage(hostDriver);
         hostLogin.open();
@@ -45,8 +49,24 @@ public class NewGameTests extends BaseTest{
         resultsPage = quizzesPage.startGame();
     }
 
-    @Test
-    void Uh(){
-       System.out.println("Done");
+
+
+    @ParameterizedTest
+    @CsvSource({
+            "Correct, 1",
+            "Incorrect, 0"
+    })
+    void scoreTest(String answer, int expectedScore){
+        questionPage.clickAnswer(answer);
+        int score = resultsPage.clickResults().getScore(props.getProperty("uname1"));
+
+        assertEquals(expectedScore, score,
+                String.format("Got score %d instead of %d for answer %s",
+                        score, expectedScore, answer
+                )
+        );
     }
+
+    @Test
+    void
 }

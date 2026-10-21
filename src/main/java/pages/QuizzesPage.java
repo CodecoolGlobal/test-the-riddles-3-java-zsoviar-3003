@@ -42,12 +42,11 @@ public class QuizzesPage {
     }
 
     public Results startGame(){
-        By playerCounter = By.xpath("//div[contains(text(), 'players')]");
-
-        String initialValue = wait.until(ExpectedConditions.visibilityOfElementLocated(playerCounter)).getText();
-        wait.until(driver1 -> !driver1.findElement(playerCounter).getText().equals(initialValue));
-
-        By startBtn = By.xpath("//button[nomralize-space()='Start'");
+//        By playerCounter = By.xpath("//div[contains(., 'players')]");
+//
+//        String initialValue = wait.until(ExpectedConditions.visibilityOfElementLocated(playerCounter)).getText();
+//        wait.until(driver1 -> !driver1.findElement(playerCounter).getText().equals(initialValue));
+        By startBtn = By.xpath("//button[normalize-space()='Start']");
         try {
             wait.until(ExpectedConditions.elementToBeClickable(startBtn)).click();
             return new Results(driver);

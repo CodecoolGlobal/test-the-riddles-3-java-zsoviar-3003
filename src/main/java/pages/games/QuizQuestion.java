@@ -19,16 +19,17 @@ public class QuizQuestion {
         this.driver = driver;
 
         PageFactory.initElements(driver, this);
-        wait.until(ExpectedConditions.elementToBeClickable(answerBtn));
     }
 
-    @FindBy(tagName = "button")
+    @FindBy(tagName = "Button")
     private WebElement answerBtn;
 
-    public void clickAnswer(){ answerBtn.click(); }
+    public void clickAnswer(){
+        wait.until(ExpectedConditions.elementToBeClickable(By.tagName("Button"))).click();
+    }
 
     public void clickAnswer(String content){
         String xpath = "//button[normalize-space()='"+ content +"']";
-        driver.findElement(By.xpath(xpath)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
     }
 }

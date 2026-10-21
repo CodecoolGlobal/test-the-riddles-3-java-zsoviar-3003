@@ -16,17 +16,16 @@ public class NewGameTests extends BaseTest{
     private WebDriver hostDriver;
     private Results resultsPage;
     private QuizQuestion questionPage;
+    private String quizTitle;
 
     private static Properties props;
-    private final String quizTitle = "Game tests quiz";
-
     @BeforeAll
     static void setProperties(){
         props = ConfigLoader.loadProperties();
     }
 
     @BeforeEach
-    void setUp(){
+    void createHost(){
         hostDriver = createDriver();
         LoginPage hostLogin = new LoginPage(hostDriver);
         hostLogin.open();
@@ -34,7 +33,8 @@ public class NewGameTests extends BaseTest{
 
         QuizzesPage quizzesPage = new QuizzesPage(hostDriver);
         quizzesPage.open();
-        //createGame
+        quizTitle = quizzesPage.clickAddQuiz().createTestQuiz();
+
         quizzesPage.createLobby(quizTitle);
 
         LoginPage playerLogin = new LoginPage(driver);

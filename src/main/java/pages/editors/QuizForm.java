@@ -5,11 +5,9 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import pages.QuizzesPage;
 
 import java.time.Duration;
 import java.util.Random;
-import java.util.UUID;
 
 public class QuizForm {
     protected final WebDriver driver;
@@ -17,7 +15,7 @@ public class QuizForm {
 
     public QuizForm(WebDriver driver){
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(3));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(5));
 
         PageFactory.initElements(driver, this);
         wait.until(ExpectedConditions.visibilityOf(quizNameFld));
@@ -33,19 +31,26 @@ public class QuizForm {
     protected WebElement timeLimitFld;
 
     public void setQuizName(String name){
-        quizNameFld.clear();
-        quizNameFld.sendKeys(name);
+        clearAndType(quizNameFld, name);
     }
 
     public void clickAddQuestion(){
-        String xpath = "//button[normalize-space()='Add Question']";
-        driver.findElement(By.xpath(xpath)).click();
-        wait.until(ExpectedConditions.visibilityOf(questionTitleFld));
+        By addBtn = By.xpath("//button[normalize-space()='Add Question']");
+        wait.until(ExpectedConditions.elementToBeClickable(addBtn)).click();
+
+        try {
+            new WebDriverWait(driver, Duration.ofMillis(400)).until(ExpectedConditions.alertIsPresent()).dismiss();
+        } catch (TimeoutException ignored) {}
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//label[normalize-space()='Question']/following-sibling::input")
+        ));
     }
 
     public void saveQuiz(){
-        By saveQuizBtn = By.xpath("//button[normalize-space()='Save quiz']");
-        wait.until(ExpectedConditions.elementToBeClickable(saveQuizBtn)).click();
+        String xpath = "//button[normalize-space()='Save']";
+        driver.findElement(By.xpath(xpath)).click();
+        wait.until(ExpectedConditions.alertIsPresent()).accept();
     }
 
     public void deleteQuiz(){
@@ -66,7 +71,7 @@ public class QuizForm {
         wait.until(ExpectedConditions.visibilityOf(questionTitleFld));
     }
 
-    public String createQuiz(){
+    public String createTestQuiz(){
         String quizName = "Test quiz " + new Random().nextInt(10000);
         setQuizName(quizName);
 
@@ -74,32 +79,32 @@ public class QuizForm {
         setQuestionTitle("Test question");
         setAnswer(1, "Correct");
         setAnswer(2, "Incorrect");
+        setCorrectOption(1);
+        saveQuestion();
 
-        clickAddOption();
+        clickAddQuestion();
         setQuestionTitle("Test question 2");
-        setAnswer(1, "Incorrect");
-        setAnswer(2, "Correct");
+        setAnswer(3, "Incorrect");
+        setAnswer(4, "Correct");
+        setCorrectOption(4);
+        saveQuestion();
+
+        saveQuiz();
         return quizName;
     }
 
-    //Question form
     public void setQuestionTitle(String title) {
-        questionTitleFld.clear();
-        questionTitleFld.sendKeys(title);
+        clearAndType(questionTitleFld, title);
     }
 
-    //!! answer ids increment through questions
     public void setAnswer(int number, String content){
         String id = "answer-" + number;
         WebElement answerFld = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id)));
-
-        answerFld.clear();
-        answerFld.sendKeys(content);
+        clearAndType(answerFld, content);
     }
 
     public void setTimeLimit(String seconds){
-        timeLimitFld.clear();
-        timeLimitFld.sendKeys(seconds);
+        clearAndType(timeLimitFld, seconds);
     }
 
     public void clickAddOption() {
@@ -113,9 +118,10 @@ public class QuizForm {
     }
 
     public void saveQuestion(){
-        String xpath = "//button[normalize-space()='Save']";
-        driver.findElement(By.xpath(xpath)).click();
+        By saveBtn = By.xpath("//button[normalize-space()='Save']");
+        wait.until(ExpectedConditions.elementToBeClickable(saveBtn)).click();
         wait.until(ExpectedConditions.alertIsPresent()).accept();
+        wait.until(ExpectedConditions.invisibilityOf(questionTitleFld));
     }
 
     public boolean quizExists(String quizName){
@@ -131,5 +137,8 @@ public class QuizForm {
         return quizNameFld.isDisplayed();
     }
 
-
+    private void clearAndType(WebElement element, String text){
+        element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        element.sendKeys(text);
+    }
 }

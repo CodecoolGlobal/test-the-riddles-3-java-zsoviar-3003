@@ -1,6 +1,7 @@
 package pages.games;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -41,5 +42,11 @@ public class Results {
         );
         WebElement scoreElement = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xpath)));
         return Integer.parseInt(scoreElement.getText());
+    }
+
+    public boolean isGameOver(){
+        try {
+            return wait.until(ExpectedConditions.urlContains("/result"));
+        } catch (TimeoutException e) { return false; }
     }
 }

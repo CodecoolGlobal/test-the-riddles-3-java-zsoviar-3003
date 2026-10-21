@@ -70,7 +70,7 @@ public class NewGameTests extends BaseTest{
         form.setAnswer(3, "Incorrect");
         form.setAnswer(4, "Correct");
         form.setCorrectOption(4);
-        form.setTimeLimit("1");
+        form.setTimeLimit("2");
         form.saveQuestion();
 
         form.saveQuiz();
@@ -101,6 +101,14 @@ public class NewGameTests extends BaseTest{
         questionPage.clickAnswer();
         resultsPage.clickResults().nextQuestion();
 
-        assertTrue(driver.getCurrentUrl().contains("result"));
+        assertTrue(resultsPage.isGameOver());
+    }
+
+    @Test
+    void questionProgressesWithTimeLimitTest(){
+        questionPage.clickAnswer();
+        resultsPage.clickResults().nextQuestion();
+
+        assertTrue(questionPage.isTimeLimitMessageShown());
     }
 }

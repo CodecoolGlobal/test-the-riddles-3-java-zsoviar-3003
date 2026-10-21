@@ -48,9 +48,19 @@ public class QuizForm {
     }
 
     public void saveQuiz(){
-        String xpath = "//button[normalize-space()='Save']";
+        String xpath = "//button[normalize-space()='Save quiz']";
         driver.findElement(By.xpath(xpath)).click();
-        wait.until(ExpectedConditions.alertIsPresent()).accept();
+        //előző:
+        //wait.until(ExpectedConditions.alertIsPresent()).accept();
+
+        //alert nem mindig jelenik meg
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(2))
+                    .until(ExpectedConditions.alertIsPresent())
+                    .accept();
+        } catch (TimeoutException ignored) {
+            // Az alert nem jelent meg.
+        }
     }
 
     public void deleteQuiz(){

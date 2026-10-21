@@ -8,8 +8,11 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.QuizzesPage;
 
 import java.time.Duration;
+import java.util.Random;
+import java.util.UUID;
 
 public class QuizForm {
     protected final WebDriver driver;
@@ -65,6 +68,22 @@ public class QuizForm {
         String xpath = "//button[contains(normalize-space(), '"+ number +".')]";
         driver.findElement(By.xpath(xpath)).click();
         wait.until(ExpectedConditions.visibilityOf(questionTitleFld));
+    }
+
+    public String createQuiz(){
+        String quizName = "Test quiz " + new Random().nextInt(10000);
+        setQuizName(quizName);
+
+        clickAddQuestion();
+        setQuestionTitle("Test question");
+        setAnswer(1, "Correct");
+        setAnswer(2, "Incorrect");
+
+        clickAddOption();
+        setQuestionTitle("Test question 2");
+        setAnswer(1, "Incorrect");
+        setAnswer(2, "Correct");
+        return quizName;
     }
 
     //Question form

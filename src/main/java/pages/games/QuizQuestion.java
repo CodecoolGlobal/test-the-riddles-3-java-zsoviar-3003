@@ -12,22 +12,23 @@ import java.time.Duration;
 
 public class QuizQuestion {
     private final WebDriverWait wait;
+    private final WebDriver driver;
 
     public QuizQuestion(WebDriver driver){
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(3));
+        this.driver = driver;
+
         PageFactory.initElements(driver, this);
+        wait.until(ExpectedConditions.elementToBeClickable(answerBtn));
     }
 
     @FindBy(tagName = "button")
     private WebElement answerBtn;
 
-    public void clickAnswer(){
-        wait.until(ExpectedConditions.elementToBeClickable(answerBtn)).click();
-    }
+    public void clickAnswer(){ answerBtn.click(); }
 
     public void clickAnswer(String content){
-        wait.until(ExpectedConditions.elementToBeClickable(By.xpath(
-                "//button[normalize-space()='"+ content +"']"
-        ))).click();
+        String xpath = "//button[normalize-space()='"+ content +"']";
+        driver.findElement(By.xpath(xpath)).click();
     }
 }

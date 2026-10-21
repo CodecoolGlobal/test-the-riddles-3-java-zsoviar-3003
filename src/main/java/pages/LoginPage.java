@@ -29,6 +29,7 @@ public class LoginPage {
         enterUsername(username);
         enterPassword(password);
         clickLogin();
+        wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
     }
 
     public void enterUsername(String username) {

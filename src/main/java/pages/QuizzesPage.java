@@ -103,5 +103,14 @@ public class QuizzesPage {
         return driver.findElements(PLAY_BUTTON).size();
     }
 
+    public boolean waitForQuiz(String title) {
+        By titleSpan = By.xpath("//span[normalize-space()='" + title + "']");
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(titleSpan)).isDisplayed();
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
 
 }

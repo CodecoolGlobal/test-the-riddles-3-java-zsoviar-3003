@@ -48,7 +48,7 @@ public class QuizForm {
     }
 
     public void saveQuiz(){
-        String xpath = "//button[normalize-space()='Save']";
+        String xpath = "//button[normalize-space()='Save quiz']";
         driver.findElement(By.xpath(xpath)).click();
         wait.until(ExpectedConditions.alertIsPresent()).accept();
     }

@@ -1,9 +1,6 @@
 package pages.editors;
 
-import org.openqa.selenium.Alert;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -47,9 +44,8 @@ public class QuizForm {
     }
 
     public void saveQuiz(){
-        String xpath = "//button[normalize-space()='Save quiz']";
-        driver.findElement(By.xpath(xpath)).click();
-        wait.until(ExpectedConditions.alertIsPresent()).accept();
+        By saveQuizBtn = By.xpath("//button[normalize-space()='Save quiz']");
+        wait.until(ExpectedConditions.elementToBeClickable(saveQuizBtn)).click();
     }
 
     public void deleteQuiz(){
@@ -106,9 +102,9 @@ public class QuizForm {
         timeLimitFld.sendKeys(seconds);
     }
 
-    public void clickAddOption(){
-        String xpath = "//label[normalize-space()='+ Add option']/following-sibling::input";
-        driver.findElement(By.xpath(xpath)).click();
+    public void clickAddOption() {
+        By addOptionBtn = By.xpath("//button[normalize-space()='+ Add option']");
+        wait.until(ExpectedConditions.elementToBeClickable(addOptionBtn)).click();
     }
 
     public void setCorrectOption(int number){
@@ -121,4 +117,19 @@ public class QuizForm {
         driver.findElement(By.xpath(xpath)).click();
         wait.until(ExpectedConditions.alertIsPresent()).accept();
     }
+
+    public boolean quizExists(String quizName){
+        By title = By.xpath("//span[normalize-space()='" + quizName + "']");
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[text()='"+quizName+"']"))).isDisplayed();
+        } catch (TimeoutException e){
+            return false;
+        }
+    }
+
+    public boolean isOpen() {
+        return quizNameFld.isDisplayed();
+    }
+
+
 }

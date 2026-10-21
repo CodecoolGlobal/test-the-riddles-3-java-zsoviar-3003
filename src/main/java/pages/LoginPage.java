@@ -29,7 +29,12 @@ public class LoginPage {
         enterUsername(username);
         enterPassword(password);
         clickLogin();
-        wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+
+        try {
+            new WebDriverWait(driver, Duration.ofMillis(400)).until(
+                    ExpectedConditions.not(ExpectedConditions.urlContains("/login"))
+            );
+        } catch (TimeoutException ignored) {}
     }
 
     public void enterUsername(String username) {

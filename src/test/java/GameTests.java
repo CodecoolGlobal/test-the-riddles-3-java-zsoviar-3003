@@ -3,7 +3,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.openqa.selenium.WebDriver;
 import pages.LoginPage;
 import pages.QuizzesPage;
@@ -17,7 +16,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class NewGameTests extends BaseTest{
+public class GameTests extends BaseTest{
     private WebDriver hostDriver;
     private Results resultsPage;
     private QuizQuestion questionPage;
@@ -70,6 +69,7 @@ public class NewGameTests extends BaseTest{
         form.setAnswer(3, "Incorrect");
         form.setAnswer(4, "Correct");
         form.setCorrectOption(4);
+        //has to be >5 for time limit test
         form.setTimeLimit("2");
         form.saveQuestion();
 

@@ -7,11 +7,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.openqa.selenium.WebDriver;
 import pages.LoginPage;
 import pages.QuizzesPage;
+import pages.editors.QuizForm;
 import pages.games.Games;
 import pages.games.QuizQuestion;
 import pages.games.Results;
 
 import java.util.Properties;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,7 +39,8 @@ public class NewGameTests extends BaseTest{
 
         QuizzesPage quizzesPage = new QuizzesPage(hostDriver);
         quizzesPage.open();
-        quizTitle = quizzesPage.clickAddQuiz().createTestQuiz();
+        quizzesPage.clickAddQuiz();
+        quizTitle = createTestQuiz();
 
         quizzesPage.createLobby(quizTitle);
 
@@ -49,7 +52,30 @@ public class NewGameTests extends BaseTest{
         resultsPage = quizzesPage.startGame();
     }
 
+    private String createTestQuiz(){
+        QuizForm form = new QuizForm(hostDriver);
 
+        String quizName = "Test quiz " + new Random().nextInt(10000);
+        form.setQuizName(quizName);
+
+        form.clickAddQuestion();
+        form.setQuestionTitle("Test question");
+        form.setAnswer(1, "Correct");
+        form.setAnswer(2, "Incorrect");
+        form.setCorrectOption(1);
+        form.saveQuestion();
+
+        form.clickAddQuestion();
+        form.setQuestionTitle("Test question 2");
+        form.setAnswer(3, "Incorrect");
+        form.setAnswer(4, "Correct");
+        form.setCorrectOption(4);
+        form.setTimeLimit("1");
+        form.saveQuestion();
+
+        form.saveQuiz();
+        return quizName;
+    }
 
     @ParameterizedTest
     @CsvSource({
@@ -68,5 +94,13 @@ public class NewGameTests extends BaseTest{
     }
 
     @Test
-    void
+    void playingGameTest(){
+        questionPage.clickAnswer();
+        resultsPage.clickResults().nextQuestion();
+
+        questionPage.clickAnswer();
+        resultsPage.clickResults().nextQuestion();
+
+        assertTrue(driver.getCurrentUrl().contains("result"));
+    }
 }

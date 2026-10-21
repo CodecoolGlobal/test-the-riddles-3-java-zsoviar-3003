@@ -71,27 +71,7 @@ public class QuizForm {
         wait.until(ExpectedConditions.visibilityOf(questionTitleFld));
     }
 
-    public String createTestQuiz(){
-        String quizName = "Test quiz " + new Random().nextInt(10000);
-        setQuizName(quizName);
 
-        clickAddQuestion();
-        setQuestionTitle("Test question");
-        setAnswer(1, "Correct");
-        setAnswer(2, "Incorrect");
-        setCorrectOption(1);
-        saveQuestion();
-
-        clickAddQuestion();
-        setQuestionTitle("Test question 2");
-        setAnswer(3, "Incorrect");
-        setAnswer(4, "Correct");
-        setCorrectOption(4);
-        saveQuestion();
-
-        saveQuiz();
-        return quizName;
-    }
 
     public void setQuestionTitle(String title) {
         clearAndType(questionTitleFld, title);

@@ -1,6 +1,7 @@
 package pages.games;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -24,12 +25,14 @@ public class Results {
     @FindBy(xpath = "//button[normalize-space()='Next']")
     private WebElement nextBtn;
 
-    public void clickResults(){
+    public Results clickResults(){
         wait.until(ExpectedConditions.elementToBeClickable(resultsBtn)).click();
+        return this;
     }
 
-    public void nextQuestion(){
+    public Results nextQuestion(){
         wait.until(ExpectedConditions.elementToBeClickable(nextBtn)).click();
+        return this;
     }
 
     public int getScore(String playerName){
@@ -38,7 +41,12 @@ public class Results {
                 playerName
         );
         WebElement scoreElement = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xpath)));
-
         return Integer.parseInt(scoreElement.getText());
+    }
+
+    public boolean isGameOver(){
+        try {
+            return wait.until(ExpectedConditions.urlContains("/result"));
+        } catch (TimeoutException e) { return false; }
     }
 }

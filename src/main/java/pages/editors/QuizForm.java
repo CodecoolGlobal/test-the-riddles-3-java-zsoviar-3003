@@ -130,8 +130,6 @@ public class QuizForm {
         return this;
     }
     
-    
-    
     private void clearAndType(WebElement element, String text){
         element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
         element.sendKeys(text);

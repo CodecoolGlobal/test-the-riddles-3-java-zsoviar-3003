@@ -37,6 +37,11 @@ public class MyQuizzesPage extends QuizzesPage {
         }
     }
 
+    public boolean isQuizDeleted(String title) {
+        return wait.until(ExpectedConditions.invisibilityOfElementLocated(
+                By.xpath("//span[text()='" + title + "']")));
+    }
+
     // lehet kelleni fog, ha nem, TÖRLÉS:
     public boolean quizExist(String title) {
         return !driver.findElements(

@@ -11,6 +11,7 @@ import java.util.Map;
 public class BaseTest {
     protected WebDriver driver;
     private final List<WebDriver> drivers = new ArrayList<>();
+    protected WebDriver otherDriver;
 
     protected WebDriver createDriver() {
         ChromeOptions options = new ChromeOptions();
@@ -37,5 +38,9 @@ public class BaseTest {
             browser.quit();
         }
         drivers.clear();
+    }
+
+    protected void createSecondDriver() {
+        otherDriver = createDriver();
     }
 }

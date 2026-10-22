@@ -28,41 +28,21 @@ public class QuizTests extends BaseTest{
     void setUpLogin() {
         loginPage = new LoginPage(driver);
         loginPage.open();
-        loginPage.loginAs(props.getProperty("username"), props.getProperty("password"));
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+        loginPage.loginAndWait(props.getProperty("username"), props.getProperty("password"));
+
         quizzesPage = new QuizzesPage(driver);
         quizzesPage.open();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        // page osztályba
-        // webdrivvert ne hozzak itt létre.
 
     }
-
-/*    public void createQuiz(String quizTitle, String quiestionQitle, String answer1, String answer2, String timeLimit){
-        QuizForm quizForm = quizzesPage.clickAddQuiz();
-        quizForm.setQuizName(quizTitle);
-        quizForm.clickAddQuestion();
-        quizForm.setQuestionTitle(quiestionQitle);
-        quizForm.setAnswer(1, answer1);
-        quizForm.setAnswer(2, answer2);
-        quizForm.setTimeLimit(timeLimit);
-        quizForm.clickAddOption();
-
-    }*/
 
     @Test
     void addQuizTest() {
         QuizForm quizForm = quizzesPage.clickAddQuiz();
         quizForm.setQuizName("ÁLLATVILÁG");
-        quizForm.clickAddQuestion();
-        quizForm.setQuestionTitle("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?");
-        quizForm.setAnswer(1, "Legyek");
-        quizForm.setAnswer(2, "Oroszlánok");
+        quizForm.createQuestion("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?", "Legyek", "Oroszlánok", 2);
         quizForm.setTimeLimit("20");
         quizForm.clickAddOption();
         quizForm.setAnswer(3, "Madarak");
-        quizForm.setCorrectOption(2);
         quizForm.saveQuestion();
         quizForm.saveQuiz();
 
@@ -97,39 +77,26 @@ public class QuizTests extends BaseTest{
     @Test
     void otherUsersQuizIsVisibleTest() {
         String title = "OTHER-" + System.currentTimeMillis();
+        createSecondDriver();
 
-        WebDriver otherDriver = new ChromeDriver();
-        try {
-            // 1. a másik user létrehoz egy quizt
-            LoginPage otherLogin = new LoginPage(otherDriver);
-            otherLogin.open();
-            otherLogin.loginAs(props.getProperty("username2"), props.getProperty("password2"));
-            new WebDriverWait(otherDriver, Duration.ofSeconds(10))
-                    .until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
-            //pagebe kell a wait
-            QuizzesPage otherQuizzes = new QuizzesPage(otherDriver);
-            otherQuizzes.open();
-            QuizForm form = otherQuizzes.clickAddQuiz();
-            form.setQuizName(title);
-            form.clickAddQuestion();
-            form.setQuestionTitle("Teszt kérdés?");
-            form.setAnswer(1, "Igen");
-            form.setAnswer(2, "Nem");
-            form.setTimeLimit("20");
-            form.setCorrectOption(1);
-            form.saveQuestion();
-            form.saveQuiz();
+        LoginPage otherLogin = new LoginPage(otherDriver);
+        otherLogin.open();
+        otherLogin.loginAndWait(props.getProperty("username2"), props.getProperty("password2"));
 
-            // előfeltétel: a quiz tényleg létrejött a másik usernél
-            otherQuizzes.open();
-            assertTrue(otherQuizzes.waitForQuiz(title), "A másik usernél sem jött létre a quiz");
+        QuizzesPage otherQuizzes = new QuizzesPage(otherDriver);
+        otherQuizzes.open();
+        QuizForm form = otherQuizzes.clickAddQuiz();
+        form.setQuizName(title);
+        form.createQuestion("Teszt kérdés?", "Igen", "Nem", 1);
+        form.setTimeLimit("20");
+        form.saveQuestion();
+        form.saveQuiz();
 
-            // 2. a fő user listáján látszania kell
-            quizzesPage.open();
-            assertTrue(quizzesPage.waitForQuiz(title), "Más user quizze nem jelenik meg a listán");
-        } finally {
-            otherDriver.quit();
-        }
+        otherQuizzes.open();
+        assertTrue(otherQuizzes.waitForQuiz(title), "A másik usernél sem jött létre a quiz");
+
+        quizzesPage.open();
+        assertTrue(quizzesPage.waitForQuiz(title), "Más user quizze nem jelenik meg a listán");
     }
 
     @Test
@@ -142,10 +109,7 @@ public class QuizTests extends BaseTest{
 
 
         quizForm.clickAddQuestion();
-        quizForm.setQuestionTitle("Teszt kérdés?");
-        quizForm.setAnswer(1, "Igen");
-        quizForm.setAnswer(2, "Nem");
-        quizForm.setCorrectOption(1);
+        quizForm.createQuestion("Tesztkérdés?" + System.currentTimeMillis(), "Legyek", "Oroszlánok", 1);
 
 
         quizForm.setTimeLimit("20");
@@ -211,9 +175,7 @@ public class QuizTests extends BaseTest{
         String title = "ÁLLATVILÁG" + System.currentTimeMillis();
         quizForm.setQuizName(title);
         quizForm.clickAddQuestion();
-        quizForm.setQuestionTitle("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?");
-        quizForm.setAnswer(1, "Legyek");
-        quizForm.setAnswer(2, "Oroszlánok");
+        quizForm.createQuestion("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?", "Legyek", "Oroszlánok", 2);
         quizForm.setTimeLimit("20");
         quizForm.clickAddOption();
         quizForm.setAnswer(3, "Madarak");
@@ -225,19 +187,9 @@ public class QuizTests extends BaseTest{
         myQuizzesPage.open();
         myQuizzesPage.clickQuizButton(title, "Delete");
 
-        assertTrue(
-                wait.until(ExpectedConditions.invisibilityOfElementLocated(
-                        By.xpath("//span[text()='" + title + "']")
-                )),
-                "A kvíz megtalálható, nem törlődött"
-        );
-
-        //WAITET A PAGEBE.
-
+        assertTrue(myQuizzesPage.isQuizDeleted(title), "A kvíz megtalálható, nem törlődött");
 
     }
-
-    //CREATEQUIZ METHOD.
 
 
 

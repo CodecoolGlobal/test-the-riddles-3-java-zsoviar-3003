@@ -121,16 +121,13 @@ public class QuizForm {
         return quizNameFld.isDisplayed();
     }
 
-    public void createQuestion(String title, String answer1, String answer2, int correctOption){
-        if (!questionTitleFld.isDisplayed()){
-            clickAddQuestion();
-        }
-
+    public QuizForm createQuestion(String title, String answer1, String answer2, int correctOption){
+        clickAddQuestion();
         setQuestionTitle(title);
         setAnswer(1, answer1);
         setAnswer(2, answer2);
         setCorrectOption(correctOption);
-        saveQuestion();
+        return this;
     }
     
     

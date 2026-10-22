@@ -121,7 +121,7 @@ public class QuizForm {
         return quizNameFld.isDisplayed();
     }
 
-    public void createQuestion(String title, String answer1, String answer2, int correctOption){
+    public QuizForm createQuestion(String title, String answer1, String answer2, int correctOption){
         if (!questionTitleFld.isDisplayed()){
             clickAddQuestion();
         }
@@ -130,10 +130,8 @@ public class QuizForm {
         setAnswer(1, answer1);
         setAnswer(2, answer2);
         setCorrectOption(correctOption);
-        saveQuestion();
+        return this;
     }
-    
-    
     
     private void clearAndType(WebElement element, String text){
         element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);

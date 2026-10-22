@@ -122,10 +122,7 @@ public class QuizForm {
     }
 
     public QuizForm createQuestion(String title, String answer1, String answer2, int correctOption){
-        if (!questionTitleFld.isDisplayed()){
-            clickAddQuestion();
-        }
-
+        clickAddQuestion();
         setQuestionTitle(title);
         setAnswer(1, answer1);
         setAnswer(2, answer2);

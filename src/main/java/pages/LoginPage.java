@@ -37,6 +37,11 @@ public class LoginPage {
         } catch (TimeoutException ignored) {}
     }
 
+    public void loginAndWait(String username, String password) {
+        loginAs(username, password);
+        wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+    }
+
     public void enterUsername(String username) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(USERNAME_FIELD))
                 .sendKeys(username);

@@ -37,6 +37,7 @@ public class MyQuizzesPage extends QuizzesPage {
         }
     }
 
+    // lehet kelleni fog, ha nem, TÖRLÉS:
     public boolean quizExist(String title) {
         return !driver.findElements(
                 By.xpath("//span[text()='" + title + "']")

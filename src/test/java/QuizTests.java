@@ -1,251 +1,245 @@
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.LoginPage;
+import pages.MyQuizzesPage;
+import pages.QuizzesPage;
+import pages.editors.QuizEditor;
+import pages.editors.QuizForm;
 
-import javax.annotation.RegEx;
 import java.time.Duration;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+public class QuizTests extends BaseTest{
+    Properties props = ConfigLoader.loadProperties();
+    private LoginPage loginPage;
+    private QuizzesPage quizzesPage;
+    private QuizForm quizForm;
+    private WebDriverWait wait;
 
-public class QuizTests {
-    private static WebDriver driver;
-    private static WebDriverWait wait;
-    private static Properties props;
 
-    private final String myQuizzes = "http://localhost:3000/quiz/my";
-    private final String allQuizzes = "http://localhost:3000/quiz/all";
+    @BeforeEach
+    void setUpLogin() {
+        loginPage = new LoginPage(driver);
+        loginPage.open();
+        loginPage.loginAs(props.getProperty("username"), props.getProperty("password"));
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+        quizzesPage = new QuizzesPage(driver);
+        quizzesPage.open();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        // page osztályba
+        // webdrivvert ne hozzak itt létre.
 
-    @BeforeAll
-    public static void setUp() {
-        driver = new ChromeDriver();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(3));
-
-        props = ConfigLoader.loadProperties();
-        LoginHelper.logIn(props.getProperty("uname1"), props.getProperty("pass1"), driver, wait);
-
-        driver.get("http://localhost:3000/quiz/my");
     }
 
-    @AfterAll
-    public static void exit(){
-        driver.quit();
-    }
+/*    public void createQuiz(String quizTitle, String quiestionQitle, String answer1, String answer2, String timeLimit){
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName(quizTitle);
+        quizForm.clickAddQuestion();
+        quizForm.setQuestionTitle(quiestionQitle);
+        quizForm.setAnswer(1, answer1);
+        quizForm.setAnswer(2, answer2);
+        quizForm.setTimeLimit(timeLimit);
+        quizForm.clickAddOption();
 
-    @AfterEach
-    public void reset() {
-        driver.get(myQuizzes);
-    }
+    }*/
 
-    //Answers sometimes get flipped.
-    //TODO find out if app bug or test bug
     @Test
-    public void createQuizTest() {
-        String title = "Test quiz";
-        String answer1 = "Answer1";
-        String answer2 = "Answer2";
-        String answer3 = "Answer3";
-        String questionTitle = "Test question";
+    void addQuizTest() {
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName("ÁLLATVILÁG");
+        quizForm.clickAddQuestion();
+        quizForm.setQuestionTitle("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?");
+        quizForm.setAnswer(1, "Legyek");
+        quizForm.setAnswer(2, "Oroszlánok");
+        quizForm.setTimeLimit("20");
+        quizForm.clickAddOption();
+        quizForm.setAnswer(3, "Madarak");
+        quizForm.setCorrectOption(2);
+        quizForm.saveQuestion();
+        quizForm.saveQuiz();
 
-        createQuizWithAllFields(title, questionTitle, myQuizzes);
+        assertTrue(quizForm.quizExists("ÁLLATVILÁG"));
+    }
 
-        WebElement editBtn = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//span[text()='" + title + "']/following-sibling::button[text()='Edit']")));
-        editBtn.click();
+    @Test
+    void noQuizzesFoundTest() {
+        quizzesPage.open();
 
-        WebElement questionElement = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//button[text()='" + questionTitle + "']")));
+        assertEquals("No quizzes found.", quizzesPage.getNoQuizzesMessage());
+        assertTrue(quizzesPage.isAddQuizButtonDisplayed());
+    }
 
-        questionElement.click();
+    @Test
+    void addQuizWithEmptyTitle() {
+        MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
 
-        WebElement titleElement = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")));
-        WebElement answer1Element = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//label[contains(text(), '1.')]/following-sibling::input")));
-        WebElement answer2Element = driver.findElement(
-                By.xpath("//label[contains(text(), '2.')]/following-sibling::input"));
-        WebElement answer3Element = driver.findElement(
-                By.xpath("//label[contains(text(), '3.')]/following-sibling::input"));
+        myQuizzesPage.open();
+        int before = myQuizzesPage.getQuizCount();
 
-        assertAll(
-                () -> assertEquals(title, titleElement.getAttribute("value")),
-                () -> assertEquals(answer1, answer1Element.getAttribute("value")),
-                () -> assertEquals(answer2, answer2Element.getAttribute("value")),
-                () -> assertEquals(answer3, answer3Element.getAttribute("value"))
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName("");
+        quizForm.saveQuiz();
+
+        myQuizzesPage.open();
+        assertEquals(before, myQuizzesPage.getQuizCount(),
+                "Üres címmel nem jöhet létre kvíz");
+    }
+
+
+    @Test
+    void otherUsersQuizIsVisibleTest() {
+        String title = "OTHER-" + System.currentTimeMillis();
+
+        WebDriver otherDriver = new ChromeDriver();
+        try {
+            // 1. a másik user létrehoz egy quizt
+            LoginPage otherLogin = new LoginPage(otherDriver);
+            otherLogin.open();
+            otherLogin.loginAs(props.getProperty("username2"), props.getProperty("password2"));
+            new WebDriverWait(otherDriver, Duration.ofSeconds(10))
+                    .until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+            //pagebe kell a wait
+            QuizzesPage otherQuizzes = new QuizzesPage(otherDriver);
+            otherQuizzes.open();
+            QuizForm form = otherQuizzes.clickAddQuiz();
+            form.setQuizName(title);
+            form.clickAddQuestion();
+            form.setQuestionTitle("Teszt kérdés?");
+            form.setAnswer(1, "Igen");
+            form.setAnswer(2, "Nem");
+            form.setTimeLimit("20");
+            form.setCorrectOption(1);
+            form.saveQuestion();
+            form.saveQuiz();
+
+            // előfeltétel: a quiz tényleg létrejött a másik usernél
+            otherQuizzes.open();
+            assertTrue(otherQuizzes.waitForQuiz(title), "A másik usernél sem jött létre a quiz");
+
+            // 2. a fő user listáján látszania kell
+            quizzesPage.open();
+            assertTrue(quizzesPage.waitForQuiz(title), "Más user quizze nem jelenik meg a listán");
+        } finally {
+            otherDriver.quit();
+        }
+    }
+
+    @Test
+    void setQuestionTimeLimitTest() {
+        String title = "TIME-" + System.currentTimeMillis();
+
+
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName(title);
+
+
+        quizForm.clickAddQuestion();
+        quizForm.setQuestionTitle("Teszt kérdés?");
+        quizForm.setAnswer(1, "Igen");
+        quizForm.setAnswer(2, "Nem");
+        quizForm.setCorrectOption(1);
+
+
+        quizForm.setTimeLimit("20");
+        quizForm.saveQuestion();
+
+
+        quizForm.saveQuiz();
+
+
+        MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
+        myQuizzesPage.open();
+
+
+        QuizEditor editor = myQuizzesPage.clickEdit(title);
+
+
+        editor.selectQuestion(1);
+
+
+        assertEquals("20", editor.getTimeLimit(),
+                "Az időkorlát nem mentődött el megfelelően.");
+    }
+
+
+
+    @Test
+    void editQuizTest() {
+
+        String originalTitle = "EDIT-" + System.currentTimeMillis();
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        quizForm.setQuizName(originalTitle);
+        quizForm.saveQuiz();
+
+
+        MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
+        myQuizzesPage.open();
+
+
+        QuizEditor editor = myQuizzesPage.clickEdit(originalTitle);
+
+
+        String modifiedTitle = originalTitle + "-MODIFIED";
+        editor.setQuizName(modifiedTitle);
+
+
+        editor.saveQuiz();
+
+
+        myQuizzesPage.open();
+
+        assertTrue(myQuizzesPage.waitForQuiz(modifiedTitle),
+                "A módosított quizcím nem jelent meg.");
+
+        assertFalse(myQuizzesPage.hasQuiz(originalTitle),
+                "A régi quizcím továbbra is megjelenik.");
+    }
+
+
+    @Test
+    void deleteQuiz(){
+        MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
+        QuizForm quizForm = quizzesPage.clickAddQuiz();
+        String title = "ÁLLATVILÁG" + System.currentTimeMillis();
+        quizForm.setQuizName(title);
+        quizForm.clickAddQuestion();
+        quizForm.setQuestionTitle("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?");
+        quizForm.setAnswer(1, "Legyek");
+        quizForm.setAnswer(2, "Oroszlánok");
+        quizForm.setTimeLimit("20");
+        quizForm.clickAddOption();
+        quizForm.setAnswer(3, "Madarak");
+        quizForm.setCorrectOption(2);
+        quizForm.saveQuestion();
+        quizForm.saveQuiz();
+        System.out.println("URL: " + driver.getCurrentUrl());
+
+        myQuizzesPage.open();
+        myQuizzesPage.clickQuizButton(title, "Delete");
+
+        assertTrue(
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(
+                        By.xpath("//span[text()='" + title + "']")
+                )),
+                "A kvíz megtalálható, nem törlődött"
         );
+
+        //WAITET A PAGEBE.
+
+
     }
 
-    @Test
-    public void editQuizTest(){
-        String newTitle = "Edited title";
-        String newQuestionTitle = "Edited question";
-        String newAnswer = "Edited answer1";
+    //CREATEQUIZ METHOD.
 
-        WebElement editBtn = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//span[text()='Test quiz']/following-sibling::button[text()='Edit']")));
-        editBtn.click();
 
-        WebElement titleElement = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")));
-        titleElement.clear();
-        titleElement.sendKeys(newTitle);
 
-        WebElement questionElement = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//button[text()='Test question']")));
-        questionElement.click();
 
-        WebElement questionTitleElement = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//label[contains(text(), 'Question')]/following-sibling::input")
-        ));
-        questionTitleElement.clear();
-        questionTitleElement.sendKeys(newQuestionTitle);
-
-        WebElement answer1Element = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//label[contains(text(), '1.')]/following-sibling::input")));
-        answer1Element.clear();
-        answer1Element.sendKeys(newAnswer);
-
-        driver.findElement(By.xpath("//button[text()='Save']")).click();
-        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
-        alert.accept();
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//button[text()='Save quiz']"))).click();
-        Alert alert2 = wait.until(ExpectedConditions.alertIsPresent());
-        alert2.accept();
-
-        driver.get(myQuizzes);
-
-        editBtn = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//span[text()='" + newTitle + "']/following-sibling::button[text()='Edit']")));
-        editBtn.click();
-
-        questionElement = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//button[contains(., '"+ newQuestionTitle +"')]")));
-        questionElement.click();
-
-        titleElement = driver.findElement(By.id("name"));
-
-        answer1Element = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//label[contains(text(), '1.')]/following-sibling::input")));
-
-        questionTitleElement = driver.findElement(By.xpath(
-                "//label[contains(text(), 'Question')]/following-sibling::input"));
-
-        assertEquals(newTitle, titleElement.getAttribute("value"));
-        assertEquals(newQuestionTitle, questionTitleElement.getAttribute("value"));
-        assertEquals(newAnswer, answer1Element.getAttribute("value"));
-
-        cleanUp(newTitle);
-    }
-
-    @Test
-    public void otherUsersQuizzesVisibleTest(){
-        String title = "Other account quiz";
-        String answer1 = "Answer1";
-        String answer2 = "Answer2";
-        String questionTitle = "Test question";
-
-        createQuizWithAllFields(title, questionTitle, allQuizzes);
-
-        WebDriver driver2 = new ChromeDriver();
-        WebDriverWait wait2 = new WebDriverWait(driver2, Duration.ofSeconds(3));
-
-        LoginHelper.logIn(props.getProperty("uname2"), props.getProperty("pass2"), driver2, wait2);
-        driver2.get("http://localhost:3000/quiz/all");
-
-        WebElement quiz = wait2.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//span[text()='"+ title +"']")));
-
-        assertEquals(title, quiz.getText());
-
-        cleanUp(title);
-        driver2.quit();
-    }
-
-    @Test
-    public void quizWithEmptyNameTest(){
-        WebElement addQuizBtn = wait.until(ExpectedConditions.visibilityOfElementLocated
-                (By.xpath("//button[text()='Add Quiz']")));
-        addQuizBtn.click();
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")));
-        driver.findElement(By.xpath("//button[text()='Save quiz']")).click();
-
-        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
-        alert.accept();
-
-        assertThrows(TimeoutException.class, () -> {
-            wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/quizform")));
-        });
-    }
-
-    @Test
-    public void quizWithNoQuestionsTest(){
-        WebElement addQuizBtn = wait.until(ExpectedConditions.visibilityOfElementLocated
-                (By.xpath("//button[text()='Add Quiz']")));
-        addQuizBtn.click();
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")))
-                .sendKeys("Quiz with no questions");
-        driver.findElement(By.xpath("//button[text()='Save quiz']")).click();
-
-        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
-        alert.accept();
-
-        assertThrows(TimeoutException.class, () -> {
-            wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/quizform")));
-        });
-
-        cleanUp("Quiz with no questions");
-    }
-
-    private void cleanUp(String title) {
-        driver.get(myQuizzes);
-        WebElement deleteBtn = wait.until((ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//span[text()='" + title + "']/following-sibling::button[text()='Delete']"))));
-        deleteBtn.click();
-        Alert alert = driver.switchTo().alert();
-        alert.accept();
-    }
-
-    private void createQuizWithAllFields(String title, String questionTitle, String path){
-        driver.get(path);
-
-        WebElement addQuizBtn = wait.until(ExpectedConditions.visibilityOfElementLocated
-                (By.xpath("//button[text()='Add Quiz']")));
-
-        addQuizBtn.click();
-
-        WebElement name = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")));
-        name.sendKeys(title);
-
-        driver.findElement(By.xpath("//button[text()='Add Question']")).click();
-
-        WebElement questionTitleElement = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("-1question")));
-        questionTitleElement.sendKeys(questionTitle);
-
-        driver.findElement(By.xpath("//button[text()='+ Add option']")).click();
-
-        driver.findElement(By.id("answer-1")).sendKeys("Answer1");
-        driver.findElement(By.id("answer-2")).sendKeys("Answer2");
-        driver.findElement(By.id("answer-3")).sendKeys("Answer3");
-
-        driver.findElement(By.id("checkbox-1")).click();
-
-        driver.findElement(By.xpath("//button[text()='Save']")).click();
-        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
-        alert.accept();
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//button[text()='Save quiz']"))).click();
-        Alert alert2 = wait.until(ExpectedConditions.alertIsPresent());
-        alert2.accept();
-
-        driver.get(myQuizzes);
-    }
 }

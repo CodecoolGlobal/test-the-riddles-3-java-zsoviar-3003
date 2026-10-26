@@ -82,8 +82,8 @@ public class QuizForm {
     }
 
     public void setAnswer(int number, String content){
-        String id = "answer-" + number;
-        WebElement answerFld = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id)));
+        String xpath = "//label[normalize-space()='"+ number +".']/following-sibling::input";
+        WebElement answerFld = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xpath)));
         clearAndType(answerFld, content);
     }
 

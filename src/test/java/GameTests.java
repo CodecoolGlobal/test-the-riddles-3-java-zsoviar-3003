@@ -57,18 +57,9 @@ public class GameTests extends BaseTest{
         String quizName = "Test quiz " + new Random().nextInt(10000);
         form.setQuizName(quizName);
 
-        form.clickAddQuestion();
-        form.setQuestionTitle("Test question");
-        form.setAnswer(1, "Correct");
-        form.setAnswer(2, "Incorrect");
-        form.setCorrectOption(1);
-        form.saveQuestion();
+        form.createQuestion("Test question 1", "Correct", "Incorrect", 1).saveQuestion();
 
-        form.clickAddQuestion();
-        form.setQuestionTitle("Test question 2");
-        form.setAnswer(3, "Incorrect");
-        form.setAnswer(4, "Correct");
-        form.setCorrectOption(4);
+        form.createQuestion("Test question 2", "Incorrect", "Correct", 3);
         //has to be >5 for time limit test
         form.setTimeLimit("2");
         form.saveQuestion();

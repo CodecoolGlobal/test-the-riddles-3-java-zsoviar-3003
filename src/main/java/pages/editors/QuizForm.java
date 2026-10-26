@@ -48,13 +48,10 @@ public class QuizForm {
     }
 
     public void saveQuiz(){
-        String xpath = "//button[normalize-space()='Save quiz']";
-        driver.findElement(By.xpath(xpath)).click();
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(2))
-                    .until(ExpectedConditions.alertIsPresent())
-                    .accept();
-        } catch (TimeoutException ignored) {}
+        By saveButton = By.xpath("//button[normalize-space()='Save quiz']");
+        wait.until(ExpectedConditions.elementToBeClickable(saveButton)).click();
+        wait.until(ExpectedConditions.alertIsPresent()).accept();
+        wait.until(ExpectedConditions.urlContains("/quiz/all"));
     }
 
     public void deleteQuiz(){

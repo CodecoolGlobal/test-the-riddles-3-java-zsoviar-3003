@@ -39,6 +39,9 @@ public class QuizzesPage {
 
         By createLobbyBtn = By.xpath("//button[normalize-space()='Create game lobby']");
         wait.until(ExpectedConditions.elementToBeClickable(createLobbyBtn)).click();
+
+        By startButton = By.xpath("//button[normalize-space()='Start']");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(startButton));
     }
 
     public Results startGame(){

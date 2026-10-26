@@ -34,7 +34,7 @@ public class GameTests extends BaseTest{
         hostDriver = createDriver();
         LoginPage hostLogin = new LoginPage(hostDriver);
         hostLogin.open();
-        hostLogin.loginAs(props.getProperty("uname2"), props.getProperty("pass2"));
+        hostLogin.loginAndWait(props.getProperty("uname2"), props.getProperty("pass2"));
 
         QuizzesPage quizzesPage = new QuizzesPage(hostDriver);
         quizzesPage.open();
@@ -45,7 +45,7 @@ public class GameTests extends BaseTest{
 
         LoginPage playerLogin = new LoginPage(driver);
         playerLogin.open();
-        playerLogin.loginAs(props.getProperty("uname1"), props.getProperty("pass1"));
+        playerLogin.loginAndWait(props.getProperty("uname1"), props.getProperty("pass1"));
 
         questionPage = new Games(driver).open().joinGame(quizTitle);
         resultsPage = quizzesPage.startGame();

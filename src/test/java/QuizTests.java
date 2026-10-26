@@ -28,7 +28,7 @@ public class QuizTests extends BaseTest{
     void setUpLogin() {
         loginPage = new LoginPage(driver);
         loginPage.open();
-        loginPage.loginAndWait(props.getProperty("username"), props.getProperty("password"));
+        loginPage.loginAndWait(props.getProperty("uname1"), props.getProperty("pass1"));
 
         quizzesPage = new QuizzesPage(driver);
         quizzesPage.open();
@@ -81,7 +81,7 @@ public class QuizTests extends BaseTest{
 
         LoginPage otherLogin = new LoginPage(otherDriver);
         otherLogin.open();
-        otherLogin.loginAndWait(props.getProperty("username2"), props.getProperty("password2"));
+        otherLogin.loginAndWait(props.getProperty("uname2"), props.getProperty("pass2"));
 
         QuizzesPage otherQuizzes = new QuizzesPage(otherDriver);
         otherQuizzes.open();

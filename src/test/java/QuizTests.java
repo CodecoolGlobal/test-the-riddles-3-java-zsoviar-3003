@@ -8,45 +8,55 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import pages.LoginPage;
 import pages.MyQuizzesPage;
 import pages.QuizzesPage;
+import pages.RegisterPage;
 import pages.editors.QuizEditor;
 import pages.editors.QuizForm;
 
 import java.time.Duration;
 import java.util.Properties;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class QuizTests extends BaseTest{
-    Properties props = ConfigLoader.loadProperties();
+    //ConfigLoader does not exist in the portfolio project.
+    //Properties props = ConfigLoader.loadProperties();
     private LoginPage loginPage;
     private QuizzesPage quizzesPage;
     private QuizForm quizForm;
     private WebDriverWait wait;
 
-
     @BeforeEach
     void setUpLogin() {
+        String username = "test" + UUID.randomUUID().toString().substring(0, 8);
+        String email = username + "@example.com";
+        String password = "Test123!";
+
+        RegisterPage registerPage = new RegisterPage(driver);
+        registerPage.open();
+        registerPage.register(username, email, password);
+
         loginPage = new LoginPage(driver);
-        loginPage.open();
-        loginPage.loginAndWait(props.getProperty("uname1"), props.getProperty("pass1"));
+        assertTrue(loginPage.isLoaded(), "Registration failed");
+
+        loginPage.loginAndWait(username, password);
 
         quizzesPage = new QuizzesPage(driver);
         quizzesPage.open();
-
     }
 
     @Test
     void addQuizTest() {
         QuizForm quizForm = quizzesPage.clickAddQuiz();
-        quizForm.setQuizName("ÁLLATVILÁG");
-        quizForm.createQuestion("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?", "Legyek", "Oroszlánok", 2);
+        quizForm.setQuizName("Universe");
+        quizForm.createQuestion("What is the largest planet in our solar system?", "Saturn", "Jupiter", 2);
         quizForm.setTimeLimit("20");
         quizForm.clickAddOption();
-        quizForm.setAnswer(3, "Madarak");
+        quizForm.setAnswer(3, "Venus");
         quizForm.saveQuestion();
         quizForm.saveQuiz();
 
-        assertTrue(quizForm.quizExists("ÁLLATVILÁG"));
+        assertTrue(quizForm.quizExists("Universe"));
     }
 
     @Test
@@ -70,33 +80,45 @@ public class QuizTests extends BaseTest{
 
         myQuizzesPage.open();
         assertEquals(before, myQuizzesPage.getQuizCount(),
-                "Üres címmel nem jöhet létre kvíz");
+                "A quiz cannot be created with an empty title");
     }
 
 
     @Test
     void otherUsersQuizIsVisibleTest() {
         String title = "OTHER-" + System.currentTimeMillis();
+
         createSecondDriver();
 
+        String username2 = "test" + UUID.randomUUID().toString().substring(0, 8);
+        String email2 = username2 + "@example.com";
+        String password2 = "Test123!";
+
+        RegisterPage registerPage = new RegisterPage(otherDriver);
+        registerPage.open();
+        registerPage.register(username2, email2, password2);
+
         LoginPage otherLogin = new LoginPage(otherDriver);
-        otherLogin.open();
-        otherLogin.loginAndWait(props.getProperty("uname2"), props.getProperty("pass2"));
+        assertTrue(otherLogin.isLoaded(), "Registration failed");
+        otherLogin.loginAndWait(username2, password2);
 
         QuizzesPage otherQuizzes = new QuizzesPage(otherDriver);
         otherQuizzes.open();
+
         QuizForm form = otherQuizzes.clickAddQuiz();
         form.setQuizName(title);
-        form.createQuestion("Teszt kérdés?", "Igen", "Nem", 1);
+        form.createQuestion("Test question?", "Yes", "No", 1);
         form.setTimeLimit("20");
         form.saveQuestion();
         form.saveQuiz();
 
         otherQuizzes.open();
-        assertTrue(otherQuizzes.waitForQuiz(title), "A másik usernél sem jött létre a quiz");
+        assertTrue(otherQuizzes.waitForQuiz(title),
+                "The quiz wasn’t created for the other user either");
 
         quizzesPage.open();
-        assertTrue(quizzesPage.waitForQuiz(title), "Más user quizze nem jelenik meg a listán");
+        assertTrue(quizzesPage.waitForQuiz(title),
+                "Another user’s quiz doesn’t appear in the list");
     }
 
     @Test
@@ -109,7 +131,7 @@ public class QuizTests extends BaseTest{
 
 
         quizForm.clickAddQuestion();
-        quizForm.createQuestion("Tesztkérdés?" + System.currentTimeMillis(), "Legyek", "Oroszlánok", 1);
+        quizForm.createQuestion("Which planet is known as the Red Planet?" + System.currentTimeMillis(), "Mars", "Venus", 1);
 
 
         quizForm.setTimeLimit("20");
@@ -130,7 +152,7 @@ public class QuizTests extends BaseTest{
 
 
         assertEquals("20", editor.getTimeLimit(),
-                "Az időkorlát nem mentődött el megfelelően.");
+                "The time limit wasn’t saved correctly");
     }
 
 
@@ -161,10 +183,10 @@ public class QuizTests extends BaseTest{
         myQuizzesPage.open();
 
         assertTrue(myQuizzesPage.waitForQuiz(modifiedTitle),
-                "A módosított quizcím nem jelent meg.");
+                "The updated quiz title didn’t appear");
 
         assertFalse(myQuizzesPage.hasQuiz(originalTitle),
-                "A régi quizcím továbbra is megjelenik.");
+                "The old quiz title is still displayed");
     }
 
 
@@ -172,13 +194,13 @@ public class QuizTests extends BaseTest{
     void deleteQuiz(){
         MyQuizzesPage myQuizzesPage = new MyQuizzesPage(driver);
         QuizForm quizForm = quizzesPage.clickAddQuiz();
-        String title = "ÁLLATVILÁG" + System.currentTimeMillis();
+        String title = "Universe" + System.currentTimeMillis();
         quizForm.setQuizName(title);
         quizForm.clickAddQuestion();
-        quizForm.createQuestion("MI AZ ELEFÁNTOK LEGNAGYOBB ELLENSÉGE?", "Legyek", "Oroszlánok", 2);
+        quizForm.createQuestion("Which planet has the most prominent rings?", "Saturn", "Mercury", 1);
         quizForm.setTimeLimit("20");
         quizForm.clickAddOption();
-        quizForm.setAnswer(3, "Madarak");
+        quizForm.setAnswer(3, "Venus");
         quizForm.setCorrectOption(2);
         quizForm.saveQuestion();
         quizForm.saveQuiz();

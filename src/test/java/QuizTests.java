@@ -1,3 +1,4 @@
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -25,6 +26,7 @@ public class QuizTests extends BaseTest{
     private QuizzesPage quizzesPage;
     private QuizForm quizForm;
     private WebDriverWait wait;
+    private String createdQuizTitle;
 
     @BeforeEach
     void setUpLogin() {
@@ -43,6 +45,22 @@ public class QuizTests extends BaseTest{
 
         quizzesPage = new QuizzesPage(driver);
         quizzesPage.open();
+    }
+
+    @AfterEach
+    void cleanUpQuiz() {
+        if (createdQuizTitle == null) {
+            return;
+        }
+
+        MyQuizzesPage page = new MyQuizzesPage(driver);
+        page.open();
+
+        if (page.hasQuiz(createdQuizTitle)) {
+            page.clickQuizButton(createdQuizTitle, "Delete");
+        }
+
+        createdQuizTitle = null;
     }
 
     @Test
@@ -123,7 +141,8 @@ public class QuizTests extends BaseTest{
 
     @Test
     void setQuestionTimeLimitTest() {
-        String title = "TIME-" + System.currentTimeMillis();
+        createdQuizTitle = "TIME-" + System.currentTimeMillis();
+        String title = createdQuizTitle;
 
 
         QuizForm quizForm = quizzesPage.clickAddQuiz();
